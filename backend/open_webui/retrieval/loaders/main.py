@@ -81,7 +81,6 @@ known_source_ext = [
     "hs",
     "lhs",
     "json",
-    "unk"
 ]
 
 
@@ -95,10 +94,10 @@ class TikaLoader:
         with open(self.file_path, "rb") as f:
             data = f.read()
 
-        # if self.mime_type is not None:
-        #     headers = {"Content-Type": self.mime_type}
-        # else:
-        headers = {}
+        if self.mime_type is not None:
+            headers = {"Content-Type": self.mime_type}
+        else:
+            headers = {}
 
         endpoint = self.url
         if not endpoint.endswith("/"):
@@ -189,56 +188,7 @@ class Loader:
     def _get_loader(self, filename: str, file_content_type: str, file_path: str):
         file_ext = filename.split(".")[-1].lower()
         if self.engine == "tika" and self.kwargs.get("TIKA_SERVER_URL"):
-            if file_ext == "doc":
-                loader = TikaLoader(url=self.kwargs.get("TIKA_SERVER_URL"),file_path=file_path,mime_type=file_content_type)
-            elif file_ext == "pdf":
-                loader = PyPDFLoader(file_path, extract_images=True)
-            elif file_ext == "hwp":
-                loader = HWPReader().load_data(file=Path(file_path))
-            elif file_ext == "hwpx":
-                loader = gethwp.read_hwpx(file_path)
-            elif file_ext == "csv":
-                loader = CSVLoader(file_path, autodetect_encoding=True)
-            elif file_ext == "rst":
-                loader = UnstructuredRSTLoader(file_path, mode="elements")
-            elif file_ext == "xml":
-                loader = UnstructuredXMLLoader(file_path)
-            elif file_ext in ["htm", "html"]:
-                loader = BSHTMLLoader(file_path, open_encoding="unicode_escape")
-            elif file_ext == "md":
-                loader = TextLoader(file_path, autodetect_encoding=True)
-            elif file_content_type == "application/epub+zip":
-                loader = UnstructuredEPubLoader(file_path)
-            elif (
-                file_content_type
-                == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                or file_ext == "docx"
-            ):
-                loader = Docx2txtLoader(file_path)
-            elif file_content_type in [
-                "application/vnd.ms-excel",
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            ] or file_ext in ["xls", "xlsx"]:
-                loader = UnstructuredExcelLoader(file_path)
-            elif file_content_type in [
-                "application/vnd.ms-powerpoint",
-                "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-            ] or file_ext in ["ppt", "pptx"]:
-                loader = UnstructuredPowerPointLoader(file_path)
-            elif file_ext == "msg":
-                loader = OutlookMessageLoader(file_path)
-            elif file_ext in known_source_ext or (
-                file_content_type and file_content_type.find("text/") >= 0
-            ):
-                loader = TextLoader(file_path, autodetect_encoding=True)
-            else:
-                loader = TextLoader(file_path, autodetect_encoding=True)
-        elif self.engine == "docling" and self.kwargs.get("DOCLING_SERVER_URL"):
-            loader = DoclingLoader(
-                url=self.kwargs.get("DOCLING_SERVER_URL"),
-                file_path=file_path,
-                mime_type=file_content_type,
-            )
+            loader = TikaLoader(url=self.kwargs.get("TIKA_SERVER_URL"),file_path=file_path,mime_type=file_content_type)
         elif (
             self.engine == "document_intelligence"
             and self.kwargs.get("DOCUMENT_INTELLIGENCE_ENDPOINT") != ""
